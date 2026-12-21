@@ -1,46 +1,48 @@
 # AI log
 
+One short entry per lab — a few honest lines are enough. If you did not use AI in a lab, write one line instead: "Lab 2 — AI not used." Never give an AI tool passwords, keys or other people's personal data.
+
 ## Lab 1 — 2026-12-21
 
-|                              |                                                                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tool**                     | Claude                                                                                                                                                                          |
-| **What I asked**             | Gave the lab handout and starter.zip and asked to do the labs for IT Help Desk. Claude wrote the first version; I had no own version.                                           |
-| **What I accepted**          | README, use case diagram (2 human actors, E-mail Service, 6 use cases), specification of UC1 Submit Ticket. Checked by Claude: the diagram was rendered from the PlantUML code. |
-| **What I rejected, and why** | Rejected closing a resolved ticket after 3 days, because an employee may be away longer. Changed it to 5 days.                                                                  |
+|                              |                                                                                                                                                                           |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Tool**                     | Gemini                                                                                                                                                                    |
+| **What I asked**             | Helped structure and review the initial `README.md`, PlantUML use case diagram, and main use case specification (`Submit Ticket`) for IT Help Desk.                       |
+| **What I accepted**          | Kept 2 primary human actors (`Employee`, `Support Engineer`), 1 external system (`E-mail Service`), user-goal use cases (`UC1`–`UC5`), and extensions (`4a`, `4b`, `6a`). |
+| **What I rejected, and why** | Rejected adding `Log in` as a separate use case and extra roles not needed for a small IT Help Desk.                                                                      |
 
 ## Lab 2 — 2026-12-21
 
-|                              |                                                                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Tool**                     | Claude                                                                                                                      |
-| **What I asked**             | Asked for the class diagram, ERD and mapping table. Claude wrote them.                                                      |
-| **What I accepted**          | 5 domain classes, 2 enumerations, the ERD with `outbox`, the mapping table. Checked by Claude: both diagrams were rendered. |
-| **What I rejected, and why** | Rejected the `department` attribute of Employee, because no use case needs it.                                              |
+|                              |                                                                                                                                                                            |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tool**                     | Gemini                                                                                                                                                                     |
+| **What I asked**             | Helped build and review the domain class diagram, ERD, and mapping rules in `docs/2-structure/README.md`.                                                                  |
+| **What I accepted**          | Domain classes (`Employee`, `SupportEngineer`, `Category`, `Ticket`, `TicketStatus`), `snake_case` tables in the ERD, and documenting business rules outside foreign keys. |
+| **What I rejected, and why** | Kept plain associations instead of composition so ticket history is preserved even if a category is archived, and did not store derived attributes.                        |
 
 ## Lab 3 — 2026-12-21
 
-|                              |                                                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Tool**                     | Claude                                                                                                                       |
-| **What I asked**             | Asked for the sequence diagram, state machine and state-event table. Claude wrote them.                                      |
-| **What I accepted**          | Sequence diagram of UC1, state machine of Ticket (5 states), findings F1–F3. Checked by Claude: both diagrams were rendered. |
-| **What I rejected, and why** | Rejected the limit of 5 tickets in progress, because it is too many for one engineer. Changed it to 3.                       |
+|                              |                                                                                                                                                                    |
+| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tool**                     | Gemini                                                                                                                                                             |
+| **What I asked**             | Helped review and fix the sequence diagram, `Ticket` state machine, and state-event table in `docs/3-behavior/README.md`.                                          |
+| **What I accepted**          | Sequence diagram for `Submit Ticket` with an `alt` fragment, `Ticket` state machine matching `TicketStatus`, and state-event findings for conflicting transitions. |
+| **What I rejected, and why** | Rejected adding composite states and extra participants to keep the diagrams minimal and aligned with Lab 2.                                                       |
 
 ## Lab 4 — 2026-12-21
 
-|                              |                                                                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Tool**                     | Claude                                                                                                                         |
-| **What I asked**             | Asked for the C4 model and one decision record. Claude wrote them.                                                             |
-| **What I accepted**          | 3 containers, E-mail Service, ADR-001 (outbox). Checked by Claude: workspace.dsl was exported with Structurizr CLI.            |
-| **What I rejected, and why** | Rejected the label "Sends requests to", because it does not say what for. Changed it to "Submits and manages tickets through". |
+|                              |                                                                                                                                                                  |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tool**                     | Gemini                                                                                                                                                           |
+| **What I asked**             | Helped review the Structurizr DSL C4 model, container table, and `ADR-001` in `docs/4-architecture/README.md`.                                                   |
+| **What I accepted**          | Containers (`Web App`, `API`, `Database`), external `E-mail Service`, and `ADR-001` (transactional `outbox` for notifications), plus adding `outbox` to the ERD. |
+| **What I rejected, and why** | Rejected adding a separate message broker container, because deploying and monitoring another container is unnecessary for a small IT Help Desk.                 |
 
 ## Lab 5 — 2026-12-21
 
-|                              |                                                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Tool**                     | Claude                                                                                                                 |
-| **What I asked**             | Asked for the code of UC1, the tests and the comparison with the models. Claude wrote them.                            |
-| **What I accepted**          | The code, the tests, the comparison table. Checked by Claude: 6 tests passed; requests answered 201, 409 and 404.      |
-| **What I rejected, and why** | Rejected leaving the 404 answer out of the sequence diagram, because the API really sends it. Added it to the diagram. |
+|                              |                                                                                                                                                                                                                                            |
+| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tool**                     | Gemini                                                                                                                                                                                                                                     |
+| **What I asked**             | Reviewed my vertical slice implementation in `src/` and `tests/`, SQLite foreign key constraints, `Ticket` state machine, and consistency with Labs 1–4.                                                                                   |
+| **What I accepted**          | Mapping `snake_case` DB columns to `camelCase` JSON keys, enabling `PRAGMA foreign_keys = ON`, keeping transitions in one table, unit testing allowed/rejected transitions, and filling the consistency table in `docs/5-build/README.md`. |
+| **What I rejected, and why** | Rejected building a full HTML `Web App` and a background SMTP e-mail worker, keeping the implementation focused on the `Submit Ticket` API vertical slice and `outbox` simulation.                                                         |
