@@ -1,77 +1,97 @@
 # Lab 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
+## Sequence diagram: UC1 Submit Ticket
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
+    actor Employee
     participant Web as Web App
     participant API
     participant DB as Database
+    participant Mail as E-mail Service
 
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
+    Note over Employee,Web: the form with categories and equipment is on the screen (steps 1–2)
+    Employee->>Web: submit ticket(category, priority, equipment, title, description)
+    Web->>API: POST /tickets
+    API->>DB: read the employee, the category, the equipment and its open ticket
     DB-->>API: rows
-    alt the rule says no
-        API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
+    alt the data is missing or wrong (4a)
+        API-->>Web: 400 Bad Request, with the reason
+        Web-->>Employee: shows what to correct
+    else the equipment is not the employee's (4b)
+        API-->>Web: 403 Forbidden, with the reason
+        Web-->>Employee: shows the reason
+    else the equipment has an open ticket (4c)
+        API-->>Web: 409 Conflict, with the existing ticket
+        Web-->>Employee: shows the existing ticket
+    else the ticket is allowed
+        API->>DB: insert the ticket (New) and the e-mails for the engineers
         DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
+        API-->>Web: 201 Created, with the ticket
+        Web-->>Employee: shows the ticket number and status
     end
+    Note over API,Mail: later, outside this request
+    API-)Mail: send "New ticket" to the support engineers
 ```
 
 How it follows the use case:
 
 | Use case | In the diagram |
 |---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
+| steps 1–2 | the note at the top (not drawn as messages) |
+| steps 3–4 | `submit ticket`, `POST /tickets`, the read from the database |
+| extension 4a | first branch of `alt`: 400 Bad Request |
+| extension 4b | second branch: 403 Forbidden |
+| extension 4c | third branch: 409 Conflict with the existing ticket |
+| steps 5 and 7 | last branch: the insert, 201 Created |
+| step 6, extension 6a | the e-mails are stored in the insert and sent later by the asynchronous message |
 
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
+## State machine: Ticket
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
+    [*] --> New : submit / notify engineers
+    New --> InProgress : take [engineer has fewer than 5 in progress] / notify employee
+    New --> Cancelled : cancel / notify engineers
+    InProgress --> Resolved : resolve [resolution is written] / notify employee
+    InProgress --> Cancelled : cancel / notify engineer
+    Resolved --> Closed : confirm / notify engineer
+    Resolved --> InProgress : reopen / notify engineer
+    Resolved --> Closed : after(3 days) / notify employee
+    Closed --> [*]
+    Cancelled --> [*]
 ```
 
-The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
+The states are the values of `TicketStatus` in the [class diagram](../2-structure/README.md).
 
 ## State-event table
 
-Every state meets every event. A cell says what happens: **→ State** (a transition), **reject** (the user gets an
-error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
-No cell stays empty.
+`submit` creates the ticket, so it has no column.
 
-| State \ Event | eventOne | eventTwo | eventThree |
-|---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
+| State \ Event | take | resolve | cancel | confirm | reopen | after(3 days) |
+|---|---|---|---|---|---|---|
+| **New** | → InProgress, if the engineer has fewer than 5; else reject | reject | → Cancelled | reject | reject | n/a |
+| **InProgress** | reject (F1) | → Resolved, if a resolution is written; else reject | → Cancelled (F2) | reject | reject | n/a |
+| **Resolved** | reject | reject | reject | → Closed | → InProgress (F3) | → Closed |
+| **Closed** | reject | reject | reject | ignore | reject | n/a |
+| **Cancelled** | reject | reject | ignore | reject | reject | n/a |
+
+n/a: the 3-day timer runs only while the ticket is Resolved. A repeated `confirm` or `cancel` (a double click) is ignored.
 
 ## Findings
 
 | # | Cell | What the table showed | Decision |
 |---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
+| **F1** | InProgress × take | Двоє інженерів можуть бачити ту саму заявку як New і взяти її майже одночасно. | Reject. Код перевіряє поточний стан у момент зміни, а не той, який бачив інженер. |
+| **F2** | InProgress × cancel | Проблема може зникнути, коли інженер уже працює. Без скасування заявка займає одне з 5 місць інженера. | Дозволено: перехід InProgress → Cancelled є в діаграмі, інженер отримує лист. BR-4 це фіксує. |
+| **F3** | Resolved × reopen | Повторно відкрита заявка повертається інженеру, який уже може мати 5 заявок у роботі. | Дозволено: ліміт BR-2 стосується лише події `take`, інакше співробітник не зміг би повернути нерозв'язану проблему. |
 
-## Tests that follow from the model (optional now — you automate at least one in Lab 5)
+## Tests that follow from the model
 
 | Test | Events | Expected | Covers |
 |---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
+| TC1 | submit, take, resolve, confirm | Closed | the main path |
+| TC2 | submit, take, take | the second `take` is rejected | F1 |
+| TC3 | submit, take, cancel | Cancelled | F2 |
+| TC4 | submit, resolve | rejected, stays New | a "reject" cell |
