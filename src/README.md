@@ -1,3 +1,3 @@
 # src
 
-Your code goes here in Lab 5. Until then this file keeps the folder in the repository.
+The code of UC1 Submit Ticket: `db.py` (tables), `tickets.py` (business rules), `api.py` (HTTP API).
