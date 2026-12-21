@@ -1,30 +1,30 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
+workspace "IT Help Desk" "Technical support tickets: submit, take, resolve." {
 
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
+        employee = person "Employee" "Reports problems and follows their tickets"
+        engineer = person "Support Engineer" "Takes tickets and resolves them"
 
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        helpDesk = softwareSystem "IT Help Desk" "Tickets of the technical support of one organization" {
+            webApp = container "Web App" "Pages for employees and support engineers" "HTML, JavaScript" "Browser"
+            api = container "API" "Business rules and the REST API" "Python"
+            database = container "Database" "Tickets, people, equipment, e-mails to send" "SQLite" "Database"
         }
 
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
+        emailService = softwareSystem "E-mail Service" "Delivers the notifications" "External"
 
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
-        webApp -> api "Calls" "JSON/HTTP"
-        api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        employee -> webApp "Submits and follows tickets with"
+        engineer -> webApp "Takes and resolves tickets with"
+        webApp -> api "Sends requests to" "JSON/HTTP"
+        api -> database "Reads and writes tickets in" "SQL"
+        api -> emailService "Sends notifications through" "SMTP"
     }
 
     views {
-        systemContext yourSystem "context" {
+        systemContext helpDesk "context" {
             include *
             autolayout tb
         }
-        container yourSystem "containers" {
+        container helpDesk "containers" {
             include *
             autolayout tb
         }
