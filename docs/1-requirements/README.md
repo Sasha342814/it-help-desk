@@ -8,33 +8,34 @@ Source: [use-case-diagram.puml](use-case-diagram.puml)
 
 | Actor | Kind | What they want from the system |
 |---|---|---|
-| **Role One** | primary, a person | _TODO_ |
-| **Role Two** | primary, a person | _TODO_ |
-| **External System** | supporting, an external system | _TODO: what the system uses it for_ |
+| **Employee** | primary, a person | повідомити про проблему й отримати її розв'язання |
+| **Support Engineer** | primary, a person | бачити заявки, брати їх у роботу й розв'язувати |
+| **E-mail Service** | supporting, an external system | система надсилає через нього повідомлення про події із заявкою |
 
-## Use case specification: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the same name as in the diagram. -->
+## Use case specification: UC1 Submit Ticket
 
 | Field | Content |
 |---|---|
-| **Primary actor** | _TODO: the actor who starts the use case_ |
+| **Primary actor** | Employee |
 | **Level** | user goal |
-| **Precondition** | _TODO: what is already true before the use case starts (for example: the customer is signed in)_ |
-| **Success guarantee** | _TODO: what is true in the system after success — something you could check in the database_ |
+| **Precondition** | Співробітник увійшов у систему. |
+| **Success guarantee** | Заявку цього співробітника збережено зі статусом New. Повідомлення для інженерів підтримки відповідної категорії збережено й буде надіслано. |
 
 **Main success scenario**
 
-1. _TODO: Role One does …_
-2. _TODO: System does …_
-3. _TODO_
-4. _TODO_
-5. _TODO_
+1. Employee повідомляє, що хоче подати заявку про проблему.
+2. System показує категорії та обладнання, закріплене за співробітником.
+3. Employee обирає категорію, пріоритет і за потреби обладнання, описує проблему (заголовок і опис) та подає заявку.
+4. System перевіряє, що заголовок і опис не порожні, категорія та пріоритет існують, обладнання закріплене за співробітником і для цього обладнання немає відкритої заявки.
+5. System зберігає заявку зі статусом New.
+6. System повідомляє електронною поштою інженерів підтримки, які спеціалізуються на цій категорії.
+7. System показує співробітнику номер заявки та її статус.
 
 **Extensions**
 
-- **2a.** _TODO: the condition_:
-  _TODO: what the system does. The use case continues at step … / The use case ends._
-- **4a.** _TODO_
+- **4a.** Заголовок чи опис порожній, або категорії чи пріоритету не існує: System відхиляє заявку й пояснює, що виправити. The use case continues at step 3.
+- **4b.** Обладнання не закріплене за співробітником: System відхиляє заявку й повідомляє причину. The use case continues at step 3.
+- **4c.** Для цього обладнання вже є відкрита заявка: System не створює нової та показує наявну. The use case ends.
+- **6a.** Лист зараз неможливо надіслати: System зберігає заявку й надсилає лист пізніше. The use case continues at step 7.
 
-**Words used above.** _TODO (optional): every word that a reader could understand in two ways, with one meaning._
+**Words used above.** *Open ticket* — заявка у стані New, InProgress або Resolved. *Equipment* — одиниця техніки з інвентарним номером, закріплена за співробітником. Заявка про доступ чи мережу може не мати обладнання.

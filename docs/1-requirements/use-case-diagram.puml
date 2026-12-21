@@ -2,21 +2,29 @@
 left to right direction
 skinparam packageStyle rectangle
 
-actor "Role One" as R1
-actor "Role Two" as R2
+actor "Employee" as Emp
+actor "Support Engineer" as Eng
 
-rectangle "Name of Your System" {
-  usecase "Do Something" as UC1
-  usecase "Do Something Else" as UC2
-  usecase "Do a Third Thing" as UC3
-  usecase "Do a Fourth Thing" as UC4
+rectangle "IT Help Desk" {
+  usecase "Submit Ticket" as UC1
+  usecase "Track Ticket" as UC2
+  usecase "Cancel Ticket" as UC3
+  usecase "Confirm Resolution" as UC4
+  usecase "Take Ticket" as UC5
+  usecase "Resolve Ticket" as UC6
 }
 
-actor "External\nSystem" as Ext <<system>>
+actor "E-mail\nService" as Mail <<system>>
 
-R1 -- UC1
-R1 -- UC2
-R2 -- UC3
-R2 -- UC4
-UC2 -- Ext
+Emp -- UC1
+Emp -- UC2
+Emp -- UC3
+Emp -- UC4
+Eng -- UC5
+Eng -- UC6
+UC1 -- Mail
+UC3 -- Mail
+UC4 -- Mail
+UC5 -- Mail
+UC6 -- Mail
 @enduml
